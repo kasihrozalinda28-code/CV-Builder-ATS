@@ -1,0 +1,12 @@
+# File konfigurasi lokal dan rahasia
+.env
+koneksi.php
+test_koneksi.php
+cek_gd.php
+buat_hash.php
+
+# Folder dan file lokal
+.git/
+vendor/
+uploads/
+user/uploads/
