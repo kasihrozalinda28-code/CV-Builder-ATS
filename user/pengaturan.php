@@ -120,9 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 } else {
 
-                    // ==================================
                     // UPLOAD FOTO PROFIL
-                    // ==================================
                     if (
                         isset($_FILES['foto_profil']) &&
                         $_FILES['foto_profil']['error'] !== UPLOAD_ERR_NO_FILE
@@ -189,9 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    // ==================================
                     // SIMPAN PROFIL KE DATABASE
-                    // ==================================
                     if ($pesan === '') {
 
                         $update = mysqli_prepare($conn, "
@@ -256,7 +252,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // ==================================
         // B. GANTI KATA SANDI
-        // TANPA KATA SANDI LAMA
         // ==================================
         elseif ($aksi === 'password') {
 
@@ -344,6 +339,29 @@ if (isset($_GET['status'])) {
 // ==========================================
 $nama_tampil = htmlspecialchars($data['nama'] ?? '');
 $email_tampil = htmlspecialchars($data['email'] ?? '');
+
+// ==========================================
+// KONVERSI WAKTU DATABASE KE WIB
+// ==========================================
+$tanggal_bergabung_tampil = '-';
+
+if (!empty($data['tanggal_daftar'])) {
+    try {
+        $tanggal = new DateTime(
+            $data['tanggal_daftar'],
+            new DateTimeZone('-08:00')
+        );
+
+        $tanggal->setTimezone(
+            new DateTimeZone('Asia/Jakarta')
+        );
+
+        $tanggal_bergabung_tampil = $tanggal->format('d-m-Y H:i:s');
+
+    } catch (Exception $e) {
+        $tanggal_bergabung_tampil = $data['tanggal_daftar'];
+    }
+}
 
 $foto = $data['foto_profil'] ?? '';
 
@@ -853,10 +871,7 @@ body {
 
     <?php endif; ?>
 
-    <!-- ==================================
-         FORM PROFIL DAN FOTO
-    =================================== -->
-
+    <!-- FORM PROFIL DAN FOTO -->
     <form method="POST" action="" enctype="multipart/form-data">
 
         <input
@@ -991,7 +1006,7 @@ body {
 
                         <input
                             type="text"
-                            value="<?= htmlspecialchars($data['tanggal_daftar'] ?? '-'); ?>"
+                            value="<?= htmlspecialchars($tanggal_bergabung_tampil); ?>"
                             readonly
                         >
 
@@ -1014,11 +1029,7 @@ body {
 
     </form>
 
-    <!-- ==================================
-         FORM GANTI PASSWORD
-         TANPA PASSWORD LAMA
-    =================================== -->
-
+    <!-- FORM GANTI PASSWORD -->
     <div class="card password-card">
 
         <div class="card-heading">
